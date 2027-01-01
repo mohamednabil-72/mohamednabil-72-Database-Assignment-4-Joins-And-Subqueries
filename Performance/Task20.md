@@ -58,6 +58,21 @@ Both plans remove duplicate enrollments in the **Stream Aggregate** operator rig
 | Final conclusion | Tie (identical plan) | Tie (identical plan) |
 
 ## 9. Conclusion
-Both queries perform **effectively the same** (average elapsed time: `1503 ms` for A vs. `1512 ms` for B — a `9 ms` difference, logical reads `20,880` vs. `20,884`, physical reads `4` vs. `4`)
- SQL Server's optimizer compiled both `SELECT DISTINCT ... INNER JOIN` and `WHERE EXISTS` into the exact same physical execution plan (`Index Scan` → `Stream Aggregate` → `Hash Match (Right Semi Join)` → `Sort`).
- Yes, the answer could flip if the data distribution or indexes change (for example, adding a covering index on `(StudentNumber, Id)` to eliminate the `Sort`, or dropping `IX_Enrollments_StudentId`, which could force different join/deduplication strategies where `WHERE EXISTS` avoids building duplicates before removing them).
+## Conclusion
+
+Both queries returned exactly the same result set, verified using bidirectional EXCEPT operations.
+
+SQL Server's optimizer generated the same physical execution plan for both queries, including Nonclustered Index Scans, Stream Aggregate, Hash Match (Right Semi Join), and Sort.
+
+The performance measurements also showed very similar results:
+
+- Developer A: 1,503 ms average elapsed time.
+- Developer B: 1,512 ms average elapsed time.
+- Logical reads were nearly identical.
+- Both queries performed 4 physical reads.
+
+Although Developer A had a slightly lower average elapsed time, the difference is too small to establish a meaningful performance advantage based on only five runs.
+
+**Final Verdict:** Both queries are functionally equivalent and have effectively the same execution strategy and observed performance under the tested conditions.
+
+Performance may change with different data distributions, indexes, statistics, or execution environments. Therefore, neither query can be considered universally faster than the other.
